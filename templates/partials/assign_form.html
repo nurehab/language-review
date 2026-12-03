@@ -1,0 +1,19 @@
+{# Pick a reviewer for a request (admin). Reviewers who review the request's language come first.
+   Needs: r (request), reviewers. #}
+{% set fits, others = reviewers|split_by_language(r.language) %}
+<form method="post" action="{{ url_for('admin_assign', request_id=r.id) }}" class="assign">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="back" value="{{ request.full_path }}">
+    <select class="form-select form-select-sm" name="reviewer_id" required aria-label="المراجع">
+        <option value="">اختار مراجع…</option>
+        <optgroup label="{{ 'بيراجعوا ' ~ LANGUAGES[r.language] if fits else 'لسه مفيش مراجع بيراجع ' ~ LANGUAGES[r.language] }}">
+            {% for v in fits %}<option value="{{ v.id }}" {{ 'selected' if r.reviewer_id == v.id }}>{{ v.name }} ({{ v.open_count }} مفتوح)</option>{% endfor %}
+        </optgroup>
+        {% if others %}
+            <optgroup label="لغات تانية">
+                {% for v in others %}<option value="{{ v.id }}" {{ 'selected' if r.reviewer_id == v.id }}>{{ v.name }} ({{ v.open_count }} مفتوح)</option>{% endfor %}
+            </optgroup>
+        {% endif %}
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">{{ 'غيّر' if r.reviewer_id else 'سلّم' }}</button>
+</form>

@@ -1,0 +1,92 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, empty with context %}
+{% block title %}طلب مراجعة نص{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='new_request/new_request.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('طلب مراجعة نص', 'ارفع نصّك واختار نوع المراجعة، والمسؤول هيسلّمه لمراجع لغوي متخصص.', 'fa-file-upload') }}
+
+<section class="section-sm pb-5">
+    <div class="container write-layout">
+        {% if types %}
+        <form method="post" class="write-form card-c" data-validate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <fieldset>
+                <legend class="form-label">نوع المراجعة</legend>
+                <div class="service-pick">
+                    {% for t in types %}
+                        <label class="pick">
+                            <input type="radio" name="type_id" value="{{ t.id }}" {{ 'checked' if form.type_id == t.id|string }} required>
+                            <span class="pick-box">
+                                <i class="fas {{ t.icon }}"></i>
+                                <strong>{{ t.name }}</strong>
+                                <small>{{ t.description }}</small>
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend class="form-label">لغة النص</legend>
+                <div class="lang-pick">
+                    {% for key, label in LANGUAGES.items() %}
+                        <label class="lp">
+                            <input type="radio" name="language" value="{{ key }}" {{ 'checked' if (form.language or 'ar') == key }} required>
+                            <span><b>{{ NATIVE_NAMES[key] }}</b><small>{{ label }}</small></span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <div data-field>
+                <label class="form-label" for="title">عنوان النص</label>
+                <input class="form-control" id="title" name="title" value="{{ form.title }}" required minlength="3" maxlength="120" placeholder="مثلاً: الفصل الأول من بحث التخرج">
+            </div>
+
+            <div data-field>
+                <label class="form-label" for="content">النص المطلوب مراجعته</label>
+                <div class="editor">
+                    <textarea class="form-control" id="content" name="content" rows="12" required maxlength="8000" data-words="wordStats" dir="{{ (form.language or 'ar')|text_dir }}" placeholder="الصق نصّك هنا…">{{ form.content }}</textarea>
+                    <div class="editor-bar" id="wordStats" aria-live="polite"></div>
+                </div>
+            </div>
+
+            <div data-field>
+                <label class="form-label" for="notes">ملاحظات للمراجع <span class="text-muted-c fw-normal">(اختياري)</span></label>
+                <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="500" placeholder="مثلاً: ما تغيّرش المصطلحات العلمية، أو النص ده لمستند رسمي.">{{ form.notes }}</textarea>
+            </div>
+
+            <div class="write-submit">
+                <button class="btn btn-primary btn-lg" type="submit"><i class="fas fa-paper-plane"></i> ابعت للمراجعة</button>
+                <a href="{{ url_for('my_requests') }}" class="btn btn-ghost btn-lg">متابعة الطلبات</a>
+            </div>
+        </form>
+        {% else %}
+            {{ empty('fa-layer-group', 'لسه مفيش أنواع مراجعة', 'المسؤول هيضيف أنواع المراجعة قريب.') }}
+        {% endif %}
+
+        <aside class="write-side">
+            <div class="tips">
+                <h2><i class="far fa-lightbulb"></i> قبل ما تبعت</h2>
+                <ul>
+                    <li>اختار نوع المراجعة الأقرب لاحتياجك، والمراجع هيصلّح كل اللي يشوفه برده.</li>
+                    <li>أقصى طول 8000 حرف، ولو أطول قسّمه على أكتر من طلب.</li>
+                    <li>تقدر تلغي الطلب طول ما لسه ما اتسلّمش لمراجع.</li>
+                    <li>المراجعة بشرية، فاكتب للمراجع لو في كلمات ما تتغيّرش.</li>
+                    <li>بنراجع العربي والإنجليزي والألماني والفرنساوي، وكل طلب بيروح لمراجع بيتكلم لغته.</li>
+                </ul>
+            </div>
+            <ol class="flow">
+                <li class="on"><span>1</span> ترفع النص</li>
+                <li><span>2</span> المسؤول يسلّمه لمراجع</li>
+                <li><span>3</span> المراجع يصحّحه ويكتب ملاحظاته</li>
+                <li><span>4</span> تستلمه وتقيّم المراجعة</li>
+            </ol>
+        </aside>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='new_request/new_request.js') }}"></script>{% endblock %}

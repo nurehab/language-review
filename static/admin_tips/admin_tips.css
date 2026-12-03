@@ -1,0 +1,3 @@
+/* Admin tips list: review-type filter chips and a table of the rules and tips. */
+.table-c td:first-child { min-width: 240px; }
+.table-c .cell-title:hover { color: var(--brand-text); }

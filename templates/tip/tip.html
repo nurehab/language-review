@@ -1,0 +1,46 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import tip_card with context %}
+{% block title %}{{ tip.title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='tip/tip.css') }}">{% endblock %}
+
+{% block content %}
+<article class="article">
+    <header class="article-head">
+        <div class="container narrow">
+            <nav class="crumbs" aria-label="مسار الصفحة">
+                <a href="{{ url_for('tips') }}">قواعد ونصائح لغوية</a> <i class="fas fa-chevron-left"></i>
+                <a href="{{ url_for('tips', type=tip.type_id) }}">{{ tip.type_name }}</a>
+            </nav>
+            <h1 dir="{{ tip.language|text_dir }}">{{ tip.title }}</h1>
+            <p class="lead-c" dir="{{ tip.language|text_dir }}">{{ tip.summary }}</p>
+            <div class="article-meta">
+                <span><i class="fas {{ tip.type_icon }}"></i> {{ tip.type_name }}</span>
+                <span><i class="fas fa-language"></i> {{ LANGUAGES[tip.language] }}</span>
+                <span><i class="far fa-clock"></i> {{ tip.content|read_minutes }} د قراءة</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container narrow article-layout">
+        <div class="article-body" dir="{{ tip.language|text_dir }}">{{ tip.content|rich }}</div>
+        <aside class="article-side">
+            <div class="help-card">
+                <i class="fas fa-user-graduate"></i>
+                <h2>مش متأكد من نصّك؟</h2>
+                <p>مراجع لغوي متخصص يراجعه ويشرحلك كل تعديل.</p>
+                {% if current_user.role == 'user' %}<a href="{{ url_for('new_request', type=tip.type_id) }}" class="btn btn-primary w-100">اطلب {{ tip.type_name }}</a>{% endif %}
+            </div>
+            <button type="button" class="btn btn-ghost w-100" onclick="window.print()"><i class="fas fa-print"></i> اطبع القاعدة</button>
+        </aside>
+    </div>
+</article>
+
+{% if related %}
+<section class="section-sm pb-5 related">
+    <div class="container">
+        <h2 class="related-title">قواعد تانية في «{{ tip.type_name }}»</h2>
+        <div class="grid-3">{% for item in related %}{{ tip_card(item) }}{% endfor %}</div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

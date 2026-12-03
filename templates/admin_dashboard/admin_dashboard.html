@@ -1,0 +1,70 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, status_badge, avatar, stars, empty with context %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_dashboard/admin_dashboard.css') }}">{% endblock %}
+
+{% block content %}
+{% call page_head('أهلاً، ' ~ current_user.name, 'الطلبات اللي محتاجة مراجع، وشغل فريق المراجعة، وآخر التقييمات.', 'fa-chart-pie') %}
+    <a href="{{ url_for('admin_reviewers') }}" class="btn btn-primary"><i class="fas fa-user-plus"></i> إضافة مراجع</a>
+{% endcall %}
+
+<section class="section-sm pb-5">
+    <div class="container">
+        <div class="stats">
+            <a class="stat {{ 'alert-stat' if counts.new }}" href="{{ url_for('admin_requests', status='new') }}"><span class="stat-icon s-new"><i class="fas fa-bell"></i></span><div><strong>{{ counts.new }}</strong><span>طلب جديد محتاج مراجع</span></div></a>
+            <a class="stat" href="{{ url_for('admin_requests', status='assigned') }}"><span class="stat-icon s-assigned"><i class="fas fa-user-graduate"></i></span><div><strong>{{ counts.assigned }}</strong><span>عند المراجعين</span></div></a>
+            <a class="stat" href="{{ url_for('admin_requests', status='done') }}"><span class="stat-icon s-done"><i class="fas fa-check-double"></i></span><div><strong>{{ counts.done }}</strong><span>تمت مراجعتها</span></div></a>
+            <a class="stat" href="{{ url_for('admin_users') }}"><span class="stat-icon chip-hl"><i class="fas fa-star"></i></span><div><strong>{{ rating.average if rating.total else '—' }}</strong><span>متوسط التقييم · {{ stats.users }} مستخدم</span></div></a>
+        </div>
+
+        <div class="dash-grid">
+            <div class="card-c card-pad">
+                <div class="card-head">
+                    <h2><i class="fas fa-bell text-warning-c"></i> طلبات جديدة</h2>
+                    <a href="{{ url_for('admin_requests') }}" class="btn btn-ghost btn-sm">كل الطلبات</a>
+                </div>
+                {% if latest_new %}
+                    <div class="new-list">
+                        {% for r in latest_new %}
+                            <div class="new-row">
+                                <div class="new-info">
+                                    <a class="cell-title" href="{{ url_for('review', request_id=r.id) }}">{{ r.title }}</a>
+                                    <small>{{ r.user_name }} · {{ r.type_name }} · {{ r.content|words }} كلمة · {{ r.created_at|nice_date }}</small>
+                                </div>
+                                {% include 'partials/assign_form.html' %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ empty('fa-mug-hot', 'مفيش طلبات جديدة', 'كل الطلبات اتسلّمت لمراجعين.') }}
+                {% endif %}
+            </div>
+
+            <div class="side-col">
+                <div class="card-c card-pad">
+                    <div class="card-head"><h2>فريق المراجعة</h2><a href="{{ url_for('admin_reviewers') }}" class="btn btn-ghost btn-sm">إدارة</a></div>
+                    <ul class="team">
+                        {% for v in reviewers %}
+                            <li>{{ avatar(v.name, 'sm') }}<div><strong>{{ v.name }}</strong><small>{{ v.open_count }} مفتوح · {{ v.done_count }} خلص</small></div><span class="score"><i class="fas fa-star"></i> {{ v.avg_score or '—' }}</span></li>
+                        {% else %}
+                            <li class="text-muted-c">لسه مفيش مراجعين، ضيف أول مراجع.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card-c card-pad">
+                    <div class="card-head"><h2>آخر التقييمات</h2></div>
+                    {% for ra in latest_ratings %}
+                        <div class="rating-row">
+                            {{ stars(ra.score) }}
+                            <p><strong>{{ ra.name }}</strong> على «{{ ra.title }}»{% if ra.reviewer_name %} · {{ ra.reviewer_name }}{% endif %}</p>
+                            {% if ra.comment %}<p class="text-muted-c">«{{ ra.comment }}»</p>{% endif %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted-c mb-0">لسه مفيش تقييمات.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

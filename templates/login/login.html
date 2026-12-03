@@ -1,0 +1,43 @@
+{% extends 'layouts/base.html' %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='login/login.css') }}">{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <div class="container auth-grid">
+        <div class="auth-card">
+            <span class="kicker">أهلاً بيك تاني</span>
+            <h1>سجّل دخولك</h1>
+            <form method="post" class="auth-form" data-validate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div data-field>
+                    <label class="form-label" for="email">الإيميل</label>
+                    <input class="form-control" type="email" id="email" name="email" value="{{ email }}" required autocomplete="email" dir="ltr" placeholder="name@example.com">
+                </div>
+                <div data-field>
+                    <label class="form-label" for="password">كلمة المرور</label>
+                    <div class="password-wrap">
+                        <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password">
+                        <button type="button" class="icon-btn" data-toggle-password="password" aria-label="إظهار كلمة المرور"><i class="far fa-eye"></i></button>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-lg w-100" type="submit">دخول <i class="fas fa-arrow-left"></i></button>
+            </form>
+            <p class="auth-switch">لسه ما عندكش حساب؟ <a href="{{ url_for('register') }}">أنشئ حساب جديد</a></p>
+            <p class="auth-hint"><i class="fas fa-info-circle"></i> المراجعون اللغويون بيدخلوا من هنا بالحساب اللي المسؤول عمله ليهم.</p>
+        </div>
+
+        <aside class="auth-side" aria-hidden="true">
+            <div class="side-paper">
+                <p class="side-quote">«النص السليم يكسب ثقة القارئ من أول سطر.»</p>
+                <ul>
+                    <li><i class="fas fa-file-upload"></i> ارفع نصّك واختار نوع المراجعة</li>
+                    <li><i class="fas fa-user-graduate"></i> مراجع لغوي متخصص يصحّحه</li>
+                    <li><i class="fas fa-stream"></i> تابع طلبك لحد ما يخلص</li>
+                    <li><i class="fas fa-book-open"></i> اقرأ قواعد ونصائح لغوية</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+/* Admin reviewers: add/edit form on the side and one card per reviewer with his workload and rating. */
+.admin-split { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
+.side-form { position: sticky; top: 150px; display: grid; gap: 14px; }
+.side-form h2 { margin: 0; font-size: 1.3rem; }
+.rv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.rv { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.rv.editing { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.rv-top { display: flex; gap: 14px; align-items: center; }
+.rv-top > div { min-width: 0; }
+.rv-top h3 { margin: 0; font-size: 1.1rem; }
+.rv-top p { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+.rv-top small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.rv-nums { display: flex; gap: 8px; }
+.rv-nums span { flex: 1; padding: 8px; border-radius: 10px; background: var(--surface-2); text-align: center; color: var(--muted); font-size: 12.5px; }
+.rv-nums b { display: block; color: var(--ink); font-size: 1.1rem; }
+.rv-nums i { color: #E0A82E; }
+.rv .row-actions { justify-content: flex-start; }
+.side-form fieldset { margin: 0; padding: 0; border: 0; }
+.lang-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.lang-checks input { position: absolute; opacity: 0; }
+.lang-checks span { display: flex; flex-direction: column; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; font-size: 14px; line-height: 1.4; }
+.lang-checks small { color: var(--muted); font-size: 12px; }
+.lang-checks input:checked + span { border-color: var(--brand); background: var(--brand-soft); }
+.lang-checks input:focus-visible + span { box-shadow: 0 0 0 3px var(--brand-soft); }
+@media (max-width: 1199.98px) { .rv-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 991.98px) { .admin-split { grid-template-columns: minmax(0, 1fr); } .side-form { position: static; } }

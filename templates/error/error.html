@@ -1,0 +1,19 @@
+{% extends 'layouts/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='error/error.css') }}">{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <div class="error-sheet">
+            <span class="error-code"><del>{{ code }}</del></span>
+            <h1>{{ title }}</h1>
+            <p>{{ text }}</p>
+            <div class="error-actions">
+                <a href="{{ url_for('index') }}" class="btn btn-primary"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="{{ url_for('tips') }}" class="btn btn-ghost">قواعد ونصائح لغوية</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

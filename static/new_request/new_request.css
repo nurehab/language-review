@@ -1,0 +1,68 @@
+/* Request a review: review-type cards, a text box with live word count, and tips on the side. */
+.write-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.write-form { display: grid; gap: 20px; padding: 28px; }
+.write-form fieldset { margin: 0; padding: 0; border: 0; }
+.service-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pick { position: relative; cursor: pointer; }
+.pick input { position: absolute; opacity: 0; }
+.pick-box { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); transition: border-color .15s, background-color .15s, transform .15s; }
+.pick-box i { width: 36px; height: 36px; display: grid; place-items: center; margin-bottom: 4px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); }
+.pick-box strong { font-size: 14.5px; }
+.pick-box small { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.pick:hover .pick-box { border-color: var(--line-2); transform: translateY(-2px); }
+.pick input:checked + .pick-box { border-color: var(--brand); background: var(--brand-soft); }
+.pick input:checked + .pick-box i { background: var(--brand); color: var(--on-brand); }
+.pick input:focus-visible + .pick-box { box-shadow: 0 0 0 4px var(--brand-soft); }
+
+.editor { border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.editor:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft); }
+.editor textarea {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none !important;
+    resize: vertical;
+    min-height: 260px;
+    padding: 14px 18px;
+    background: repeating-linear-gradient(to bottom, transparent 0 31px, var(--ruled) 31px 32px), var(--surface);
+    background-attachment: local;
+    background-position: 0 13px;
+    line-height: 32px;
+    font-size: 15.5px;
+}
+.editor-bar { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 13px; }
+.editor-bar b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.editor .invalid-msg { padding: 0 16px 8px; }
+.write-submit { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.write-side { position: sticky; top: 96px; display: grid; gap: 14px; }
+.tips { padding: 22px; border-radius: var(--radius-lg); background: var(--hl-soft); border: 1px solid color-mix(in srgb, var(--hl) 50%, transparent); }
+.tips h2 { margin: 0 0 10px; font-size: 1.3rem; }
+.tips ul { margin: 0; padding-inline-start: 18px; color: var(--ink-2); font-size: 14px; }
+.tips li { margin-bottom: 6px; }
+.flow { display: grid; gap: 8px; margin: 0; padding: 18px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); font-size: 14px; color: var(--muted); }
+.flow li { display: flex; align-items: center; gap: 10px; }
+.flow span { width: 28px; height: 28px; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--surface-2); font-weight: 600; }
+.flow li.on { color: var(--ink); font-weight: 600; }
+.flow li.on span { background: var(--brand); color: var(--on-brand); }
+
+@media (max-width: 1199.98px) { .service-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 991.98px) {
+    .write-layout { grid-template-columns: minmax(0, 1fr); }
+    .write-side { position: static; }
+}
+@media (max-width: 575.98px) {
+    .write-form { padding: 20px 16px; }
+    .pick-box small { display: none; }
+    .write-submit .btn { flex: 1; }
+}
+
+.lang-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lp { position: relative; cursor: pointer; }
+.lp input { position: absolute; opacity: 0; }
+.lp span { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); text-align: center; line-height: 1.4; transition: border-color .15s, background-color .15s; }
+.lp b { font-size: 15px; }
+.lp small { color: var(--muted); font-size: 12px; }
+.lp:hover span { border-color: var(--line-2); }
+.lp input:checked + span { border-color: var(--brand); background: var(--brand-soft); }
+.lp input:focus-visible + span { box-shadow: 0 0 0 4px var(--brand-soft); }
+@media (max-width: 479.98px) { .lang-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

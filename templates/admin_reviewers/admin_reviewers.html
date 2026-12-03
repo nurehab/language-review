@@ -1,0 +1,77 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, avatar, empty with context %}
+{% block title %}المراجعون{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_reviewers/admin_reviewers.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('المراجعون اللغويون', 'ضيف المراجعين بإيميل وكلمة مرور، ويدخلوا يراجعوا النصوص اللي بتسلّمها ليهم.', 'fa-user-graduate') }}
+
+<section class="section-sm pb-5">
+    <div class="container admin-split">
+        <form method="post" class="card-c card-pad side-form" id="reviewerForm" data-validate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if editing %}<input type="hidden" name="reviewer_id" value="{{ editing.id }}">{% endif %}
+            <h2>{{ 'تعديل ' ~ editing.name if editing else 'إضافة مراجع' }}</h2>
+            <div data-field>
+                <label class="form-label" for="name">الاسم</label>
+                <input class="form-control" id="name" name="name" value="{{ form.name }}" required minlength="3" maxlength="60" placeholder="مثلاً: أ. سارة محمود">
+            </div>
+            <div data-field>
+                <label class="form-label" for="email">الإيميل</label>
+                <input class="form-control" type="email" id="email" name="email" value="{{ form.email }}" required dir="ltr">
+            </div>
+            <div data-field>
+                <label class="form-label" for="specialty">التخصص</label>
+                <input class="form-control" id="specialty" name="specialty" value="{{ form.specialty }}" required minlength="3" maxlength="80" placeholder="مثلاً: التدقيق النحوي للأبحاث">
+            </div>
+            <fieldset>
+                <legend class="form-label">اللغات اللي بيراجعها</legend>
+                <div class="lang-checks">
+                    {% for code, label in LANGUAGES.items() %}
+                        <label><input type="checkbox" name="languages" value="{{ code }}" {{ 'checked' if code in form.languages|lang_list }}><span>{{ label }} <small>{{ NATIVE_NAMES[code] }}</small></span></label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <div data-field>
+                <label class="form-label" for="password">كلمة المرور {% if editing %}<span class="text-muted-c fw-normal">(سيبها فاضية لو مش هتغيّرها)</span>{% endif %}</label>
+                <input class="form-control" type="password" id="password" name="password" {{ '' if editing else 'required' }} minlength="6" autocomplete="new-password" data-msg="6 حروف على الأقل.">
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit"><i class="fas {{ 'fa-save' if editing else 'fa-user-plus' }}"></i> {{ 'احفظ' if editing else 'أضف المراجع' }}</button>
+                {% if editing %}<a href="{{ url_for('admin_reviewers') }}" class="btn btn-ghost">إلغاء</a>{% endif %}
+            </div>
+        </form>
+
+        <div>
+            {% if reviewers %}
+                <div class="rv-grid">
+                    {% for v in reviewers %}
+                        <article class="rv card-c {{ 'editing' if editing and editing.id == v.id }}">
+                            <div class="rv-top">
+                                {{ avatar(v.name, 'lg') }}
+                                <div><h3>{{ v.name }}</h3><p>{{ v.specialty }}</p><small dir="ltr">{{ v.email }}</small></div>
+                            </div>
+                            <div class="lang-chips">{% for code in v.languages|lang_list %}<span class="lang-chip lang-{{ code }}">{{ NATIVE_NAMES[code] }}</span>{% endfor %}</div>
+                            <div class="rv-nums">
+                                <span><b>{{ v.open_count }}</b> مفتوح</span>
+                                <span><b>{{ v.done_count }}</b> خلص</span>
+                                <span><b>{{ v.avg_score or '—' }}</b> <i class="fas fa-star"></i></span>
+                            </div>
+                            <div class="row-actions">
+                                <a href="{{ url_for('admin_reviewers', edit=v.id) }}#reviewerForm" class="icon-btn" title="تعديل" aria-label="تعديل"><i class="fas fa-pen"></i></a>
+                                <form method="post" action="{{ url_for('admin_reviewer_delete', reviewer_id=v.id) }}"
+                                      data-confirm="هتحذف {{ v.name }}.{% if v.open_count %} الـ {{ v.open_count }} طلبات اللي معاه هترجع «في انتظار مراجع».{% endif %} متأكد؟" data-confirm-label="احذف">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="icon-btn danger" type="submit" title="حذف" aria-label="حذف"><i class="far fa-trash-alt"></i></button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {{ empty('fa-user-graduate', 'لسه مفيش مراجعين', 'ضيف أول مراجع لغوي من الفورم.') }}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, empty with context %}
+{% block title %}القواعد والنصائح{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_tips/admin_tips.css') }}">{% endblock %}
+
+{% block content %}
+{% call page_head('القواعد والنصائح اللغوية', 'الشروحات اللي المستخدمين بيدوّروا فيها ويتعلّموا منها.', 'fa-book-open') %}
+    <a href="{{ url_for('admin_tip_form', type=type_id) if type_id else url_for('admin_tip_form') }}" class="btn btn-primary"><i class="fas fa-plus"></i> إضافة قاعدة</a>
+{% endcall %}
+
+<section class="section-sm pb-5">
+    <div class="container">
+        <div class="filter-tabs">
+            <a href="{{ url_for('admin_tips') }}" class="{{ 'active' if not type_id }}">الكل</a>
+            {% for t in types %}
+                <a href="{{ url_for('admin_tips', type=t.id) }}" class="{{ 'active' if type_id == t.id }}"><i class="fas {{ t.icon }}"></i> {{ t.name }} <small>{{ t.tips_count }}</small></a>
+            {% endfor %}
+        </div>
+        {% if tips %}
+            <div class="table-wrap">
+                <table class="table-c">
+                    <thead><tr><th>القاعدة</th><th>النوع</th><th>اللغة</th><th>الطول</th><th></th></tr></thead>
+                    <tbody>
+                        {% for t in tips %}
+                            <tr>
+                                <td><a class="cell-title" href="{{ url_for('tip', tip_id=t.id) }}">{{ t.title }}</a><div class="cell-sub">{{ t.summary|truncate(70) }}</div></td>
+                                <td><span class="chip"><i class="fas {{ t.type_icon }}"></i> {{ t.type_name }}</span></td>
+                                <td>{{ LANGUAGES[t.language] }}</td>
+                                <td class="cell-sub">{{ t.content|words }} كلمة</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a href="{{ url_for('admin_tip_form', tip_id=t.id) }}" class="icon-btn" title="تعديل" aria-label="تعديل"><i class="fas fa-pen"></i></a>
+                                        <form method="post" action="{{ url_for('admin_tip_delete', tip_id=t.id) }}" data-confirm="هتحذف «{{ t.title }}» نهائياً. متأكد؟" data-confirm-label="احذف">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button class="icon-btn danger" type="submit" title="حذف" aria-label="حذف"><i class="far fa-trash-alt"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            {{ empty('fa-book-open', 'مفيش قواعد هنا', 'ضيف أول قاعدة علشان تظهر للمستخدمين.', url_for('admin_tip_form'), 'إضافة قاعدة') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, status_badge, stars, avatar, empty with context %}
+{% block title %}متابعة الطلبات{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='my_requests/my_requests.css') }}">{% endblock %}
+
+{% block content %}
+{% call page_head('متابعة الطلبات', 'حالة كل نص بعته للمراجعة، والنص المصحح مع ملاحظات المراجع أول ما يخلص.', 'fa-stream') %}
+    <a href="{{ url_for('new_request') }}" class="btn btn-primary"><i class="fas fa-plus"></i> طلب جديد</a>
+{% endcall %}
+
+<section class="section-sm pb-5">
+    <div class="container">
+        {% if requests %}
+            <div class="summary">
+                {% for key, label in STATUSES.items() %}<span><b>{{ counts[key] }}</b> {{ label }}</span>{% endfor %}
+            </div>
+            <div class="writings">
+                {% for r in requests %}
+                    {% set steps = ['new', 'assigned', 'done'] %}
+                    <article class="writing card-c" id="r{{ r.id }}">
+                        <header class="writing-head">
+                            <span class="writing-icon"><i class="fas {{ r.type_icon }}"></i></span>
+                            <div class="writing-title">
+                                <h2>{{ r.title }}</h2>
+                                <div class="writing-meta">
+                                    <span>{{ r.type_name }}</span>
+                                    <span>{{ LANGUAGES[r.language] }}</span>
+                                    <span>{{ r.content|words }} كلمة</span>
+                                    <span>اتبعت {{ r.created_at|nice_date }}</span>
+                                </div>
+                            </div>
+                            {{ status_badge(r.status) }}
+                        </header>
+
+                        <ol class="track">
+                            {% for step in steps %}
+                                <li class="{{ 'done' if steps.index(r.status) >= loop.index0 }}">
+                                    <span><i class="fas {{ ['fa-file-upload', 'fa-user-graduate', 'fa-check'][loop.index0] }}"></i></span>
+                                    {{ ['اترفع', 'عند المراجع', 'تمت المراجعة'][loop.index0] }}
+                                </li>
+                            {% endfor %}
+                        </ol>
+
+                        {% if r.reviewer_name %}
+                            <div class="reviewer-line">{{ avatar(r.reviewer_name, 'sm') }} <span>المراجع: <strong>{{ r.reviewer_name }}</strong>{% if r.reviewer_specialty %} · {{ r.reviewer_specialty }}{% endif %}</span></div>
+                        {% elif r.status == 'done' %}
+                            <div class="reviewer-line"><span>المراجع مبقاش موجود على المنصة.</span></div>
+                        {% endif %}
+
+                        {% if r.status == 'done' and r.corrected %}
+                            {% if r.reviewer_notes %}
+                                <div class="reply reply-notes">
+                                    <span class="avatar avatar-sm tone-2"><i class="fas fa-comment-dots"></i></span>
+                                    <div><strong>ملاحظات المراجع على التعديلات</strong>{% if r.done_at %} <small>{{ r.done_at|nice_date }}</small>{% endif %}<p>{{ r.reviewer_notes }}</p></div>
+                                </div>
+                            {% endif %}
+                            <div class="versions" data-versions>
+                                <div class="v-tabs" role="tablist">
+                                    <button type="button" class="active" data-tab="edited" role="tab">النص المصحح</button>
+                                    <button type="button" data-tab="changes" role="tab"><i class="fas fa-code-branch"></i> التعديلات</button>
+                                    <button type="button" data-tab="original" role="tab">نصّك الأصلي</button>
+                                    <button type="button" class="v-copy" data-copy title="انسخ النص المصحح"><i class="far fa-copy"></i> نسخ</button>
+                                </div>
+                                <div class="v-pane" data-pane="edited" dir="{{ r.language|text_dir }}">{{ r.corrected }}</div>
+                                <div class="v-pane v-changes" data-pane="changes" hidden dir="{{ r.language|text_dir }}"></div>
+                                <div class="v-pane" data-pane="original" hidden dir="{{ r.language|text_dir }}">{{ r.content }}</div>
+                                <div class="v-legend" data-legend hidden><span class="l-del">اتشال</span><span class="l-ins">اتضاف</span></div>
+                            </div>
+
+                            <div class="rate-box">
+                                {% if r.score %}
+                                    <div class="rated"><strong>تقييمك:</strong> {{ stars(r.score) }}{% if r.rating_comment %}<p>«{{ r.rating_comment }}»</p>{% endif %}</div>
+                                    <details class="mt-2"><summary class="small text-muted-c">عدّل التقييم</summary>
+                                {% else %}
+                                    <h3><i class="far fa-star"></i> قيّم المراجعة</h3>
+                                {% endif %}
+                                <form method="post" action="{{ url_for('rate_request', request_id=r.id) }}" class="rate-row mt-2">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="star-input" role="radiogroup" aria-label="عدد النجوم">
+                                        {% for n in range(5, 0, -1) %}
+                                            <input type="radio" id="s{{ r.id }}-{{ n }}" name="score" value="{{ n }}" {{ 'checked' if r.score == n }} required>
+                                            <label for="s{{ r.id }}-{{ n }}" title="{{ n }} من 5"><i class="fas fa-star"></i></label>
+                                        {% endfor %}
+                                    </div>
+                                    <input class="form-control" name="comment" maxlength="500" value="{{ r.rating_comment or '' }}" placeholder="ملاحظاتك على المراجعة (اختياري)">
+                                    <button class="btn btn-primary" type="submit">{{ 'حفظ' if r.score else 'قيّم' }}</button>
+                                </form>
+                                {% if r.score %}</details>{% endif %}
+                            </div>
+                        {% else %}
+                            <details class="original">
+                                <summary>اعرض النص اللي رفعته</summary>
+                                <div class="v-pane" dir="{{ r.language|text_dir }}">{{ r.content }}</div>
+                                {% if r.notes %}<p class="notes"><i class="far fa-sticky-note"></i> ملاحظاتك: {{ r.notes }}</p>{% endif %}
+                            </details>
+                        {% endif %}
+
+                        {% if r.status == 'new' %}
+                            <footer class="writing-foot">
+                                <form method="post" action="{{ url_for('delete_request', request_id=r.id) }}"
+                                      data-confirm="هتلغي طلب «{{ r.title }}» نهائياً. متأكد؟" data-confirm-label="إلغاء الطلب">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-ghost btn-sm" type="submit"><i class="far fa-trash-alt"></i> إلغاء الطلب</button>
+                                </form>
+                            </footer>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            {{ empty('fa-file-upload', 'لسه ما رفعتش أي نص', 'ارفع أول نص ليك للمراجعة، وتابعه من هنا لحد ما يرجعلك مصحح.', url_for('new_request'), 'طلب مراجعة نص') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='common/diff.js') }}"></script>
+<script src="{{ url_for('static', filename='my_requests/my_requests.js') }}"></script>
+{% endblock %}

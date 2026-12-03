@@ -1,0 +1,4 @@
+/* Admin requests: status filter and a table where each open request can be assigned to a reviewer. */
+.who { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.table-c td:first-child { min-width: 220px; }
+.table-c .cell-title:hover { color: var(--brand-text); }

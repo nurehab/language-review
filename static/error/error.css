@@ -1,0 +1,9 @@
+/* Error pages: the error code underlined with the reviewer's red wavy line. */
+.error-page { padding: 80px 0; }
+.error-sheet { max-width: 520px; margin: 0 auto; padding: 44px 32px; text-align: center; border: 1px solid var(--line); border-radius: 22px;
+    background: repeating-linear-gradient(to bottom, transparent 0 35px, var(--ruled) 35px 36px), var(--surface); box-shadow: var(--shadow); }
+.error-code { display: inline-block; font-family: var(--font-title); font-size: 5.5rem; font-weight: 700; line-height: 1; color: var(--brand-text); }
+.error-code del { text-decoration: underline wavy var(--err); text-decoration-thickness: 3px; text-underline-offset: 14px; }
+.error-sheet h1 { margin: 14px 0 6px; font-size: 2rem; }
+.error-sheet p { margin: 0 0 24px; color: var(--muted); }
+.error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

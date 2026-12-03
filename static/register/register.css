@@ -1,0 +1,35 @@
+/* Register page: same layout as the login page, plus two password fields side by side. */
+.auth { padding: 56px 0 72px; }
+.auth-grid { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 440px); gap: 36px; justify-content: center; align-items: stretch; }
+.auth-card { padding: 36px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+.auth-card h1 { margin: 8px 0 24px; font-size: clamp(1.9rem, 4vw, 2.4rem); }
+.auth-form { display: grid; gap: 18px; }
+.auth-switch { margin: 20px 0 0; color: var(--muted); font-size: 14.5px; text-align: center; }
+.auth-switch a { font-weight: 600; }
+
+.auth-side { display: flex; }
+.side-paper {
+    position: relative;
+    flex: 1;
+    padding: 40px 36px 32px 28px;
+    border-radius: 22px;
+    background: repeating-linear-gradient(to bottom, transparent 0 39px, rgba(255, 255, 255, .05) 39px 40px), var(--band);
+    color: var(--band-ink);
+    overflow: hidden;
+}
+.side-paper::before { content: ''; position: absolute; top: 0; bottom: 0; right: 20px; width: 2px; background: rgba(235, 168, 62, .6); }
+.side-quote { margin: 0 0 28px; font-family: var(--font-title); font-size: 1.55rem; line-height: 1.7; color: var(--hl); }
+.side-paper ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.side-paper li { display: flex; align-items: center; gap: 12px; }
+.side-paper li i { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 10px; background: rgba(255, 255, 255, .08); color: var(--hl); }
+
+@media (max-width: 991.98px) {
+    .auth-grid { grid-template-columns: minmax(0, 540px); }
+    .auth-side { display: none; }
+}
+@media (max-width: 575.98px) {
+    .auth { padding: 28px 0 48px; }
+    .auth-card { padding: 24px 20px; }
+}
+.two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 479.98px) { .two-cols { grid-template-columns: minmax(0, 1fr); } }

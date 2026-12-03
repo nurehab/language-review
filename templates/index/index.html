@@ -1,0 +1,184 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import tip_card, reviewer_card, stars, avatar with context %}
+{% block title %}الرئيسية{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='index/index.css') }}">{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="kicker">{{ SITE.name }}</span>
+            <h1>ارفع نصّك،<br>يرجعلك <span class="hl">سليم لغوياً</span><br>ومعاه شرح كل تعديل.</h1>
+            <p class="hero-lead">مراجعون ومدققون لغويون متخصصون في الإملاء والنحو وعلامات الترقيم والأسلوب. اختار نوع المراجعة، وتابع طلبك لحد ما يوصلك النص المصحح.</p>
+            <div class="hero-actions">
+                {% if current_user and current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin_requests') }}" class="btn btn-primary btn-lg"><i class="fas fa-inbox"></i> طلبات المراجعة</a>
+                {% elif current_user and current_user.role == 'reviewer' %}
+                    <a href="{{ url_for('reviewer_dashboard') }}" class="btn btn-primary btn-lg"><i class="fas fa-tasks"></i> نصوصي للمراجعة</a>
+                {% else %}
+                    <a href="{{ url_for('new_request') }}" class="btn btn-primary btn-lg"><i class="fas fa-file-upload"></i> اطلب مراجعة نص</a>
+                {% endif %}
+                <a href="{{ url_for('tips') }}" class="btn btn-ghost btn-lg">قواعد ونصائح لغوية <i class="fas fa-arrow-left"></i></a>
+            </div>
+            <ul class="hero-points">
+                <li><i class="fas fa-user-check"></i> مراجعة بشرية بتفهم السياق</li>
+                <li><i class="fas fa-comment-dots"></i> ملاحظات تتعلّم منها</li>
+                <li><i class="fas fa-stream"></i> متابعة خطوة بخطوة</li>
+                <li><i class="fas fa-globe"></i> عربي · English · Deutsch · Français</li>
+            </ul>
+        </div>
+
+        {# A document under review: mistakes get a red wavy line, then the correction appears. #}
+        <div class="hero-doc" aria-hidden="true">
+            <div class="doc">
+                <div class="doc-top">
+                    <span class="doc-file"><i class="far fa-file-word"></i> تقرير-المشروع.docx</span>
+                    <span class="doc-who"><span class="avatar avatar-sm tone-1">مش</span> أ. مريم بتراجع…</span>
+                </div>
+                <div class="doc-body">
+                    <p>
+                        نود <span class="err e1" data-type="إملائي"><s>انشاء</s><b>إنشاء</b></span> منصة تساعد
+                        <span class="err e2" data-type="نحوي"><s>الطلاب المجتهدون</s><b>الطلابَ المجتهدين</b></span>
+                        على مراجعة نصوصهم<span class="err e3" data-type="ترقيم"><s>,</s><b>،</b></span>
+                        <span class="err e4" data-type="أسلوب"><s>وذلك من أجل أن</s><b>كي</b></span>
+                        تخلو من الأخطاء<span class="err e5" data-type="ترقيم"><s>!</s><b>.</b></span>
+                    </p>
+                </div>
+                <div class="doc-foot">
+                    <div class="gauge"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="g-bg"/><circle cx="18" cy="18" r="15.9" class="g-val"/></svg><span class="g-num"></span></div>
+                    <div><strong>سلامة النص</strong><small>5 أخطاء اتصلّحت · 4 أنواع مراجعة</small></div>
+                    <span class="doc-ok"><i class="fas fa-check"></i> جاهز للنشر</span>
+                </div>
+            </div>
+            <div class="legend-chips">
+                <span class="lc lc-1"><i class="fas fa-spell-check"></i> إملائي</span>
+                <span class="lc lc-2"><i class="fas fa-pen-fancy"></i> نحوي</span>
+                <span class="lc lc-3"><i class="fas fa-quote-right"></i> ترقيم</span>
+                <span class="lc lc-4"><i class="fas fa-feather-alt"></i> أسلوب</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <span class="kicker">أنواع المراجعة</span>
+                <h2>اختار المراجعة اللي <span class="hl">نصّك محتاجها</span></h2>
+            </div>
+            <p>كل نوع ليه مراجع متخصص، وكل تعديل بيرجعلك بملاحظة توضّح السبب.</p>
+        </div>
+        <div class="langs-strip reveal">
+            <span class="langs-label"><i class="fas fa-globe"></i> بنراجع نصوصك بـ</span>
+            {% for code, label in LANGUAGES.items() %}
+                <span class="lang-big lang-{{ code }}"><b>{{ NATIVE_NAMES[code] }}</b><small>{{ label }}</small></span>
+            {% endfor %}
+        </div>
+        <div class="types-grid">
+            {% for t in types %}
+                <a class="type reveal" href="{{ url_for('new_request', type=t.id) }}" style="transition-delay: {{ (loop.index0 % 4) * 70 }}ms">
+                    <span class="type-icon"><i class="fas {{ t.icon }}"></i></span>
+                    <h3>{{ t.name }}</h3>
+                    <p>{{ t.description }}</p>
+                    <span class="type-go">اطلب المراجعة <i class="fas fa-arrow-left"></i></span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section flow-band">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <span class="kicker">إزاي بتشتغل؟</span>
+                <h2>من رفع النص لاستلامه مصحح</h2>
+            </div>
+        </div>
+        <ol class="flow">
+            <li class="reveal"><span class="flow-n"><i class="fas fa-user-plus"></i></span><h3>أنشئ حسابك</h3><p>سجّل وادخل بإيميلك في أقل من دقيقة.</p></li>
+            <li class="reveal"><span class="flow-n"><i class="fas fa-file-upload"></i></span><h3>ارفع نصّك</h3><p>اختار نوع المراجعة واللغة والصق النص.</p></li>
+            <li class="reveal"><span class="flow-n"><i class="fas fa-user-graduate"></i></span><h3>مراجع متخصص</h3><p>المسؤول بيسلّم طلبك لمراجع لغوي مناسب.</p></li>
+            <li class="reveal"><span class="flow-n"><i class="fas fa-check-double"></i></span><h3>استلم وقيّم</h3><p>النص المصحح والملاحظات توصلك، وتقيّم المراجعة.</p></li>
+        </ol>
+    </div>
+</section>
+
+{% if reviewers %}
+<section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <span class="kicker">فريق المراجعة</span>
+                <h2>مراجعون لغويون متخصصون</h2>
+            </div>
+        </div>
+        <div class="grid-4">
+            {% for r in reviewers[:4] %}<div class="reveal" style="transition-delay: {{ loop.index0 * 70 }}ms">{{ reviewer_card(r) }}</div>{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="stats-band">
+    <div class="container stats-grid">
+        <div><strong>{{ stats.done }}</strong><span>نص اتراجع</span></div>
+        <div><strong>{{ stats.reviewers }}</strong><span>مراجع لغوي</span></div>
+        <div><strong>{{ stats.tips }}</strong><span>قاعدة ونصيحة</span></div>
+        <div><strong>{{ rating.average if rating.total else '—' }}</strong><span>متوسط تقييم المراجعات</span></div>
+    </div>
+</section>
+
+{% if tips %}
+<section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <span class="kicker">قواعد ونصائح لغوية</span>
+                <h2>اتعلّم من أشهر الأخطاء</h2>
+            </div>
+            <a href="{{ url_for('tips') }}" class="btn btn-ghost">كل القواعد <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="grid-3">
+            {% for t in tips %}<div class="reveal" style="transition-delay: {{ loop.index0 * 70 }}ms">{{ tip_card(t) }}</div>{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if ratings %}
+<section class="section flow-band">
+    <div class="container">
+        <div class="section-head reveal">
+            <div><span class="kicker">تقييمات المستخدمين</span><h2>قالوا عن المراجعة</h2></div>
+        </div>
+        <div class="grid-3">
+            {% for r in ratings %}
+                <figure class="quote reveal">
+                    {{ stars(r.score) }}
+                    <blockquote>{{ r.comment }}</blockquote>
+                    <figcaption>{{ avatar(r.name, 'sm') }} {{ r.name }} <span class="chip">{{ r.type_name }}</span></figcaption>
+                </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section-sm">
+    <div class="container">
+        <div class="cta reveal">
+            <div>
+                <h2>عندك بحث أو تقرير قبل التسليم؟</h2>
+                <p>ابعته للمراجعة دلوقتي واستلمه سليم مع ملاحظات واضحة.</p>
+            </div>
+            {% if current_user and current_user.role != 'user' %}
+                <a href="{{ url_for('admin_requests') if current_user.role == 'admin' else url_for('reviewer_dashboard') }}" class="btn btn-lg btn-hl">الطلبات <i class="fas fa-arrow-left"></i></a>
+            {% else %}
+                <a href="{{ url_for('new_request') }}" class="btn btn-lg btn-hl">ارفع نصّك <i class="fas fa-arrow-left"></i></a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

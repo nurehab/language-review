@@ -1,0 +1,19 @@
+/* Admin review types: add/edit form with an icon picker, and one row per type with its requests and tips. */
+.admin-split { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 24px; align-items: start; }
+.side-form { position: sticky; top: 150px; display: grid; gap: 16px; }
+.side-form h2 { margin: 0; font-size: 1.3rem; }
+.icon-pick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.icon-pick input { position: absolute; opacity: 0; }
+.icon-pick span { display: grid; place-items: center; height: 40px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-2); cursor: pointer; }
+.icon-pick input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.icon-pick input:focus-visible + span { box-shadow: 0 0 0 3px var(--brand-soft); }
+.type-rows { display: grid; gap: 12px; }
+.type-row { display: flex; align-items: center; gap: 16px; padding: 16px; }
+.type-row.editing { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.type-ic { width: 54px; height: 54px; display: grid; place-items: center; flex: none; border-radius: 16px; background: var(--band); color: var(--hl); font-size: 20px; }
+.type-row-body { flex: 1; min-width: 0; }
+.type-row h3 { margin: 0; font-size: 1.12rem; }
+.type-row p { margin: 0 0 6px; color: var(--muted); font-size: 13.5px; }
+.icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 991.98px) { .admin-split { grid-template-columns: minmax(0, 1fr); } .side-form { position: static; } }
+@media (max-width: 575.98px) { .type-row { flex-wrap: wrap; } .type-row .row-actions { width: 100%; justify-content: flex-start; } }

@@ -1,0 +1,59 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import tip_card, empty with context %}
+{% block title %}قواعد ونصائح لغوية{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='tips/tips.css') }}">{% endblock %}
+
+{% block content %}
+<section class="lib-head">
+    <div class="container">
+        <span class="kicker">قواعد ونصائح لغوية</span>
+        <h1>اتعلّم القاعدة، و<span class="hl">تجنّب الغلطة</span></h1>
+        <form class="search" method="get" action="{{ url_for('tips') }}" role="search">
+            {% if type_id %}<input type="hidden" name="type" value="{{ type_id }}">{% endif %}
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="search" name="q" value="{{ q }}" placeholder="مثلاً: الهمزة، الفاصلة، العدد…" aria-label="كلمة البحث">
+                <button class="btn btn-primary" type="submit">ابحث</button>
+            </div>
+            <div class="search-filters">
+                <div class="lang-pills" role="radiogroup" aria-label="اللغة">
+                    <label><input type="radio" name="lang" value="" {{ 'checked' if language not in LANGUAGES }} onchange="this.form.submit()"><span>كل اللغات</span></label>
+                    {% for key, label in LANGUAGES.items() %}
+                        <label><input type="radio" name="lang" value="{{ key }}" {{ 'checked' if language == key }} onchange="this.form.submit()"><span>{{ NATIVE_NAMES[key] }}</span></label>
+                    {% endfor %}
+                </div>
+            </div>
+        </form>
+        <nav class="type-chips" aria-label="نوع المراجعة">
+            <a href="{{ url_for('tips', q=q or None, lang=language or None) }}" class="{{ 'active' if not type_id }}">الكل</a>
+            {% for t in types %}
+                <a href="{{ url_for('tips', type=t.id, q=q or None, lang=language or None) }}" class="{{ 'active' if type_id == t.id }}"><i class="fas {{ t.icon }}"></i> {{ t.name }}</a>
+            {% endfor %}
+        </nav>
+    </div>
+</section>
+
+<section class="section-sm pb-5">
+    <div class="container">
+        {% if filtered %}
+            <div class="results-head">
+                <h2>النتائج <span class="chip chip-hl">{{ tips|length }}</span></h2>
+                <a href="{{ url_for('tips') }}" class="btn btn-ghost btn-sm"><i class="fas fa-times"></i> امسح البحث</a>
+            </div>
+        {% endif %}
+        {% if tips %}
+            {% for type_name, group in tips|groupby('type_id') %}
+                <div class="type-group">
+                    <div class="type-group-head">
+                        <span><i class="fas {{ group[0].type_icon }}"></i></span>
+                        <div><h2>{{ group[0].type_name }}</h2><small>{{ group|length }} قاعدة</small></div>
+                    </div>
+                    <div class="grid-3">{% for tip in group %}{{ tip_card(tip) }}{% endfor %}</div>
+                </div>
+            {% endfor %}
+        {% else %}
+            {{ empty('fa-search', 'مفيش نتائج', 'جرّب كلمة تانية أو شيل فلتر النوع أو اللغة.', url_for('tips'), 'كل القواعد') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

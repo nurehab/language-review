@@ -1,0 +1,110 @@
+{% extends 'layouts/base.html' %}
+{% block title %}من نحن{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='about/about.css') }}">{% endblock %}
+
+{% set reasons = [
+    ('fa-exclamation-triangle', 'انتشار الأخطاء اللغوية', 'أخطاء إملائية ونحوية كتير في الأبحاث والتقارير والمحتوى المنشور على الإنترنت.'),
+    ('fa-shield-alt', 'أهمية سلامة النص', 'الأخطاء بتقلّل مصداقية النص وبتأثّر على تقييم الأبحاث والمستندات الرسمية.'),
+    ('fa-user-clock', 'صعوبة الوصول لمدقق', 'مش سهل تلاقي مراجع لغوي موثوق في الوقت المناسب.'),
+    ('fa-hourglass-half', 'ضيق الوقت', 'الطلاب والموظفين مشغولين ومش قادرين يراجعوا نصوصهم بدقة بنفسهم.'),
+    ('fa-robot', 'قصور التدقيق الآلي', 'أدوات التصحيح الآلي مش دايماً بتفهم السياق ومحتاجة مراجعة بشرية.'),
+    ('fa-hashtag', 'زيادة الطلب على المحتوى', 'المواقع ومنصات التواصل محتاجة نصوص سليمة لغوياً باستمرار.'),
+    ('fa-hands-helping', 'دعم العمل الحر', 'مراجعين ومدققين محتاجين منصة يعرضوا فيها خبراتهم ويوصلوا للعملاء.'),
+    ('fa-laptop-code', 'الاستفادة من التكنولوجيا', 'تنظيم طلبات المراجعة ومتابعتها إلكترونياً بدل الطرق التقليدية.'),
+] %}
+{% set goals = [
+    ('توفير خدمة المراجعة اللغوية', 'تدقيق إملائي ونحوي ومراجعة أسلوب في مكان واحد.'),
+    ('تحسين جودة النصوص', 'نصوص صحيحة وواضحة وخالية من الأخطاء.'),
+    ('تنوع أنواع المراجعة', 'تختار نوع المراجعة حسب طبيعة نصّك واحتياجك.'),
+    ('توضيح التعديلات', 'ملاحظات مع النص المصحح تشرح الأخطاء علشان تتعلّم منها.'),
+    ('دعم المراجعين المستقلين', 'فرصة للمراجعين يعرضوا خدماتهم ويلاقوا شغل.'),
+    ('سهولة المتابعة', 'تتابع طلبك من رفع النص لحد ما يوصلك مصحح.'),
+    ('توفير الوقت والجهد', 'خدمة المراجعة بسرعة من غير بحث في مصادر كتير.'),
+    ('خدمة مجتمعية', 'الحفاظ على سلامة اللغة العربية ونشر الوعي بقواعدها.'),
+] %}
+
+{% block content %}
+<section class="about-hero">
+    <div class="container about-hero-grid">
+        <div>
+            <span class="kicker">من نحن</span>
+            <h1>بنحافظ على <span class="hl">سلامة لغتك</span> قبل ما نصّك يوصل لحد</h1>
+            <p>منصة المراجعة اللغوية بتساعد الأفراد والمؤسسات يدققوا نصوصهم ويراجعوها لغوياً قبل النشر أو التقديم، وده عن طريق ربط أصحاب النصوص بمراجعين ومدققين لغويين متخصصين عندهم الخبرة لتصحيح الأخطاء وتحسين جودة الكتابة.</p>
+            <p>بنراجع النصوص بالعربي والإنجليزي والألماني والفرنساوي، وكل طلب بيروح لمراجع بيتكلم لغته.</p>
+            <p>بترفع نصّك، وتختار نوع المراجعة: تدقيق إملائي أو نحوي أو علامات ترقيم أو تحسين الأسلوب، والطلب بيتسلّم لمراجع مناسب يرجّعلك النص مصحح ومعاه ملاحظات بتوضّح التعديلات.</p>
+        </div>
+        <div class="about-sheet" aria-hidden="true">
+            <span class="sheet-line">نص <del>بيه</del> <ins>به</ins> أخطاء</span>
+            <span class="sheet-line">رفع ← مراجعة ← ملاحظات ← <b>نص سليم</b></span>
+            <span class="sheet-sign">فريق المراجعة <i class="fas fa-check-double"></i></span>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div><span class="kicker">ليه المنصة؟</span><h2>الأسباب اللي خلّتنا نبدأ</h2></div>
+        </div>
+        <div class="grid-4">
+            {% for icon, title, text in reasons %}
+                <div class="reason reveal" style="transition-delay: {{ (loop.index0 % 4) * 70 }}ms">
+                    <span class="reason-icon"><i class="fas {{ icon }}"></i></span>
+                    <h3>{{ title }}</h3>
+                    <p>{{ text }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section goals-band">
+    <div class="container goals-grid">
+        <div>
+            <span class="kicker">أهدافنا</span>
+            <h2>8 أهداف بنشتغل عليها</h2>
+            <p class="text-muted-c">من تقديم الخدمة لحد نشر الوعي بقواعد اللغة العربية.</p>
+        </div>
+        <ol class="goals">
+            {% for title, text in goals %}
+                <li class="reveal"><span>{{ loop.index }}</span><div><strong>{{ title }}</strong><p>{{ text }}</p></div></li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div><span class="kicker">مخطط سير العمل</span><h2>رحلتك في المنصة</h2></div>
+        </div>
+        <div class="journey">
+            <div class="j-step reveal"><i class="fas fa-play"></i><span>البداية</span></div>
+            <div class="j-step reveal"><i class="fas fa-user-plus"></i><span>إنشاء حساب</span></div>
+            <div class="j-step reveal"><i class="fas fa-sign-in-alt"></i><span>دخول</span></div>
+            <div class="j-step j-check reveal"><i class="fas fa-question"></i><span>البيانات صحيحة؟</span><small>لو لأ ترجع لإنشاء الحساب والدخول</small></div>
+            <div class="j-split reveal">
+                <a href="{{ url_for('tips') }}" class="j-step"><i class="fas fa-book-open"></i><span>قواعد ونصائح لغوية</span></a>
+                <a href="{{ url_for('new_request') }}" class="j-step"><i class="fas fa-file-upload"></i><span>طلب مراجعة نص</span></a>
+                <a href="{{ url_for('my_requests') }}" class="j-step"><i class="fas fa-stream"></i><span>متابعة الطلبات</span></a>
+            </div>
+            <div class="j-step j-end reveal"><i class="fas fa-flag-checkered"></i><span>النهاية: نص سليم</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="section-sm">
+    <div class="container">
+        <div class="audience">
+            <h2>المنصة دي معمولة لـ</h2>
+            <div class="audience-list">
+                <span><i class="fas fa-user-graduate"></i> الطلاب</span>
+                <span><i class="fas fa-microscope"></i> الباحثين</span>
+                <span><i class="fas fa-briefcase"></i> الموظفين</span>
+                <span><i class="fas fa-globe"></i> أصحاب المواقع</span>
+                <span><i class="fas fa-spell-check"></i> المراجعين المستقلين</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, empty with context %}
+{% block title %}أنواع المراجعة{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_types/admin_types.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('أنواع المراجعة', 'الخدمات اللي المستخدم بيختار منها وهو بيرفع نصّه، والقواعد بتتجمّع تحتها.', 'fa-layer-group') }}
+
+<section class="section-sm pb-5">
+    <div class="container admin-split">
+        <form method="post" class="card-c card-pad side-form" id="typeForm" data-validate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if editing %}<input type="hidden" name="type_id" value="{{ editing.id }}">{% endif %}
+            <h2>{{ 'تعديل «' ~ editing.name ~ '»' if editing else 'إضافة نوع مراجعة' }}</h2>
+            <div data-field>
+                <label class="form-label" for="name">الاسم</label>
+                <input class="form-control" id="name" name="name" value="{{ form.name }}" required minlength="3" maxlength="60" placeholder="مثلاً: مراجعة المصطلحات العلمية">
+            </div>
+            <div data-field>
+                <label class="form-label" for="description">الوصف</label>
+                <textarea class="form-control" id="description" name="description" rows="3" required minlength="10" maxlength="250">{{ form.description }}</textarea>
+            </div>
+            <div>
+                <span class="form-label d-block">الأيقونة</span>
+                <div class="icon-pick">
+                    {% for icon, label in TYPE_ICONS.items() %}
+                        <label title="{{ label }}"><input type="radio" name="icon" value="{{ icon }}" {{ 'checked' if (form.icon or 'fa-spell-check') == icon }}><span><i class="fas {{ icon }}"></i></span></label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit"><i class="fas {{ 'fa-save' if editing else 'fa-plus' }}"></i> {{ 'احفظ' if editing else 'أضف النوع' }}</button>
+                {% if editing %}<a href="{{ url_for('admin_types') }}" class="btn btn-ghost">إلغاء</a>{% endif %}
+            </div>
+        </form>
+
+        <div>
+            {% if types %}
+                <div class="type-rows">
+                    {% for t in types %}
+                        <div class="type-row card-c {{ 'editing' if editing and editing.id == t.id }}">
+                            <span class="type-ic"><i class="fas {{ t.icon }}"></i></span>
+                            <div class="type-row-body">
+                                <h3>{{ t.name }}</h3>
+                                <p>{{ t.description }}</p>
+                                <span class="chip">{{ t.requests_count }} طلب</span>
+                                <a href="{{ url_for('admin_tips', type=t.id) }}" class="chip chip-red"><i class="fas fa-book-open"></i> {{ t.tips_count }} قاعدة</a>
+                            </div>
+                            <div class="row-actions">
+                                <a href="{{ url_for('admin_types', edit=t.id) }}#typeForm" class="icon-btn" title="تعديل" aria-label="تعديل"><i class="fas fa-pen"></i></a>
+                                <form method="post" action="{{ url_for('admin_type_delete', type_id=t.id) }}"
+                                      data-confirm="هتحذف «{{ t.name }}»{% if t.tips_count %} ومعاه {{ t.tips_count }} قاعدة{% endif %}. الحذف نهائي، متأكد؟" data-confirm-label="احذف">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="icon-btn danger" type="submit" title="{{ 'عليه طلبات، مينفعش يتحذف' if t.requests_count else 'حذف' }}" aria-label="حذف" {{ 'disabled' if t.requests_count }}><i class="far fa-trash-alt"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {{ empty('fa-layer-group', 'لسه مفيش أنواع مراجعة', 'ضيف أول نوع من الفورم.') }}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

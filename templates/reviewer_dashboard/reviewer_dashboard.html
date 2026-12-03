@@ -1,0 +1,58 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, status_badge, avatar, stars, empty with context %}
+{% block title %}نصوصي للمراجعة{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='reviewer_dashboard/reviewer_dashboard.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('أهلاً، ' ~ current_user.name, current_user.specialty or 'مراجع لغوي', 'fa-user-graduate') }}
+
+<section class="section-sm pb-5">
+    <div class="container">
+        <div class="rv-stats">
+            <div class="stat"><span class="stat-icon s-assigned"><i class="fas fa-hourglass-half"></i></span><div><strong>{{ stats.open_count }}</strong><span>مستنية مراجعتك</span></div></div>
+            <div class="stat"><span class="stat-icon s-done"><i class="fas fa-check-double"></i></span><div><strong>{{ stats.done_count }}</strong><span>نص راجعته</span></div></div>
+            <div class="stat"><span class="stat-icon chip-hl"><i class="fas fa-star"></i></span><div><strong>{{ stats.avg_score or '—' }}</strong><span>متوسط تقييمك</span></div></div>
+        </div>
+
+        {% set open_items = requests|selectattr('status', 'equalto', 'assigned')|list %}
+        {% set done_items = requests|selectattr('status', 'equalto', 'done')|list %}
+        <h2 class="rv-title">مستنية مراجعتك <span class="chip chip-red">{{ open_items|length }}</span></h2>
+        {% if open_items %}
+            <div class="rv-list">
+                {% for r in open_items %}
+                    <a class="rv-item card-c" href="{{ url_for('review', request_id=r.id) }}">
+                        <span class="rv-icon"><i class="fas {{ r.type_icon }}"></i></span>
+                        <div class="rv-body">
+                            <strong>{{ r.title }}</strong>
+                            <small>{{ r.type_name }} · {{ LANGUAGES[r.language] }} · {{ r.content|words }} كلمة · من {{ r.user_name }}</small>
+                        </div>
+                        <span class="btn btn-primary btn-sm">ابدأ المراجعة <i class="fas fa-arrow-left"></i></span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            {{ empty('fa-mug-hot', 'مفيش نصوص مستنياك', 'لما المسؤول يسلّمك نص جديد هيظهر هنا.') }}
+        {% endif %}
+
+        {% if done_items %}
+            <h2 class="rv-title mt-5">راجعتها قبل كده</h2>
+            <div class="table-wrap">
+                <table class="table-c">
+                    <thead><tr><th>النص</th><th>النوع</th><th>خلص</th><th>التقييم</th><th></th></tr></thead>
+                    <tbody>
+                        {% for r in done_items %}
+                            <tr>
+                                <td><span class="cell-title">{{ r.title }}</span><div class="cell-sub">{{ r.user_name }}</div></td>
+                                <td><span class="chip"><i class="fas {{ r.type_icon }}"></i> {{ r.type_name }}</span></td>
+                                <td class="cell-sub">{{ r.done_at|nice_date }}</td>
+                                <td>{% if r.score %}{{ stars(r.score) }}{% else %}<span class="cell-sub">لسه</span>{% endif %}</td>
+                                <td><a class="btn btn-ghost btn-sm" href="{{ url_for('review', request_id=r.id) }}">عرض</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

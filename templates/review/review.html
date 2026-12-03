@@ -1,0 +1,90 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import status_badge, avatar, stars with context %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='review/review.css') }}">{% endblock %}
+
+{% block content %}
+<section class="aw-head">
+    <div class="container">
+        <a href="{{ url_for('reviewer_dashboard') if current_user.role == 'reviewer' else url_for('admin_requests') }}" class="back"><i class="fas fa-arrow-right"></i> {{ 'نصوصي للمراجعة' if current_user.role == 'reviewer' else 'طلبات المراجعة' }}</a>
+        <div class="aw-title">
+            <h1>{{ item.title }}</h1>
+            {{ status_badge(item.status) }}
+        </div>
+        <div class="aw-meta">
+            <span class="who">{{ avatar(item.user_name, 'sm') }} {{ item.user_name }}</span>
+            <span><i class="fas {{ item.type_icon }}"></i> {{ item.type_name }}</span>
+            <span><i class="fas fa-language"></i> {{ LANGUAGES[item.language] }}</span>
+            <span><i class="far fa-file-alt"></i> {{ item.content|words }} كلمة</span>
+            <span><i class="far fa-calendar"></i> {{ item.created_at|nice_date }}</span>
+            {% if item.reviewer_name %}<span><i class="fas fa-user-graduate"></i> {{ item.reviewer_name }}</span>{% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section-sm pb-5">
+    {% if can_edit and item.status == 'assigned' %}
+    <form method="post" class="container aw-grid" data-validate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="aw-col">
+            <div class="aw-label"><span>النص الأصلي</span><button type="button" class="btn-link-c" id="useOriginal"><i class="fas fa-level-down-alt"></i> انسخه للتصحيح</button></div>
+            <div class="sheet original" id="original" dir="{{ item.language|text_dir }}">{{ item.content }}</div>
+            {% if item.notes %}<p class="user-notes"><i class="far fa-sticky-note"></i> <b>ملاحظات صاحب النص:</b> {{ item.notes }}</p>{% endif %}
+        </div>
+
+        <div class="aw-col">
+            <div class="aw-label"><label for="corrected">النص بعد التصحيح</label><button type="button" class="btn-link-c" id="showDiff"><i class="fas fa-code-branch"></i> شوف التعديلات</button></div>
+            <textarea class="form-control sheet-input" id="corrected" name="corrected" rows="14" maxlength="12000" required data-words="edStats" dir="{{ item.language|text_dir }}"
+                      placeholder="انسخ النص الأصلي وصحّحه هنا…">{{ item.corrected or '' }}</textarea>
+            <div class="ed-stats" id="edStats"></div>
+            <div class="sheet diff" id="diff" hidden dir="{{ item.language|text_dir }}"></div>
+        </div>
+
+        <div class="aw-reply card-c">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-9" data-field>
+                    <label class="form-label" for="reviewer_notes">ملاحظات توضّح التعديلات <span class="text-muted-c fw-normal">(صاحب النص هيتعلّم منها)</span></label>
+                    <textarea class="form-control" id="reviewer_notes" name="reviewer_notes" rows="2" required minlength="5" maxlength="1500" placeholder="مثلاً: «انشاء» همزة قطع ← «إنشاء». «الطلاب المجتهدين» مفعول به منصوب بالياء.">{{ item.reviewer_notes or '' }}</textarea>
+                </div>
+                <div class="col-lg-3">
+                    <button class="btn btn-primary btn-lg w-100" type="submit"><i class="fas fa-paper-plane"></i> سلّم النص المصحح</button>
+                </div>
+            </div>
+        </div>
+    </form>
+    {% else %}
+    <div class="container">
+        {% if item.status == 'done' %}
+            <div class="done-banner"><i class="fas fa-check-circle"></i> اتسلّم النص المصحح {{ item.done_at|nice_date }}
+                {% if item.score %}<span class="ms-auto">{{ stars(item.score) }}</span>{% endif %}</div>
+        {% endif %}
+        <div class="aw-grid">
+            <div class="aw-col">
+                <div class="aw-label"><span>النص الأصلي</span></div>
+                <div class="sheet original" id="original" dir="{{ item.language|text_dir }}">{{ item.content }}</div>
+                {% if item.notes %}<p class="user-notes"><i class="far fa-sticky-note"></i> <b>ملاحظات صاحب النص:</b> {{ item.notes }}</p>{% endif %}
+            </div>
+            <div class="aw-col">
+                {% if item.corrected %}
+                    <div class="aw-label"><span>التعديلات</span></div>
+                    <div class="sheet diff" id="diffView" data-after="{{ item.corrected }}" dir="{{ item.language|text_dir }}">{{ item.corrected }}</div>
+                {% else %}
+                    <div class="aw-label"><span>النص بعد التصحيح</span></div>
+                    <div class="sheet original">{{ 'لسه ما اتسلّمش لمراجع.' if item.status == 'new' else 'المراجع لسه شغال عليه.' }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% if item.reviewer_notes %}
+            <h2 class="h5 mt-4">ملاحظات المراجع</h2>
+            <div class="reviewer-notes">{{ item.reviewer_notes }}</div>
+        {% endif %}
+        {% if item.rating_comment %}<p class="user-notes mt-3"><i class="far fa-comment"></i> <b>رأي صاحب النص:</b> {{ item.rating_comment }}</p>{% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='common/diff.js') }}"></script>
+<script src="{{ url_for('static', filename='review/review.js') }}"></script>
+{% endblock %}

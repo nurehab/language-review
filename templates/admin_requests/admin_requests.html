@@ -1,0 +1,54 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, status_badge, avatar, stars, empty with context %}
+{% block title %}طلبات المراجعة{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_requests/admin_requests.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('طلبات المراجعة', 'سلّم كل طلب جديد لمراجع لغوي مناسب، وتابع الطلبات لحد ما تخلص.', 'fa-inbox') }}
+
+<section class="section-sm pb-5">
+    <div class="container">
+        <div class="filter-tabs">
+            <a href="{{ url_for('admin_requests') }}" class="{{ 'active' if not status }}">الكل <small>{{ total }}</small></a>
+            {% for key, label in STATUSES.items() %}
+                <a href="{{ url_for('admin_requests', status=key) }}" class="{{ 'active' if status == key }}">{{ label }} <small>{{ counts[key] }}</small></a>
+            {% endfor %}
+        </div>
+        {% if requests %}
+            <div class="table-wrap">
+                <table class="table-c">
+                    <thead><tr><th>النص</th><th>صاحب الطلب</th><th>النوع</th><th>الحالة</th><th>المراجع</th><th></th></tr></thead>
+                    <tbody>
+                        {% for r in requests %}
+                            <tr>
+                                <td><a class="cell-title" href="{{ url_for('review', request_id=r.id) }}">{{ r.title }}</a><div class="cell-sub">{{ r.created_at|nice_date }} · {{ LANGUAGES[r.language] }} · {{ r.content|words }} كلمة</div></td>
+                                <td><span class="who">{{ avatar(r.user_name, 'sm') }} {{ r.user_name }}</span></td>
+                                <td><span class="chip"><i class="fas {{ r.type_icon }}"></i> {{ r.type_name }}</span></td>
+                                <td>{{ status_badge(r.status) }}{% if r.score %}<div class="mt-1">{{ stars(r.score) }}</div>{% endif %}</td>
+                                <td>
+                                    {% if r.status == 'done' %}
+                                        <span class="cell-sub">{{ r.reviewer_name or 'مراجع محذوف' }}</span>
+                                    {% else %}
+                                        {% include 'partials/assign_form.html' %}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a href="{{ url_for('review', request_id=r.id) }}" class="icon-btn" title="عرض" aria-label="عرض"><i class="far fa-eye"></i></a>
+                                        <form method="post" action="{{ url_for('admin_request_delete', request_id=r.id) }}" data-confirm="هتحذف طلب «{{ r.title }}» وتقييمه نهائياً. متأكد؟" data-confirm-label="احذف">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button class="icon-btn danger" type="submit" title="حذف" aria-label="حذف"><i class="far fa-trash-alt"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            {{ empty('fa-inbox', 'مفيش طلبات هنا', 'لما مستخدم يرفع نص للمراجعة هيظهر هنا.') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

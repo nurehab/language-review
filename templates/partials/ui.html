@@ -1,0 +1,67 @@
+{# Small reusable pieces of UI. Import with: {% from 'partials/ui.html' import avatar, ... with context %} #}
+
+{% macro avatar(name, size='md') -%}
+    <span class="avatar avatar-{{ size }} tone-{{ (name|length) % 4 }}" aria-hidden="true">{{ name|initials }}</span>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+    <span class="badge-s s-{{ status }}">{{ STATUSES[status] }}</span>
+{%- endmacro %}
+
+{% macro stars(rating) -%}
+    <span class="stars" aria-label="{{ rating }} من 5">
+        {%- for n in range(1, 6) %}<i class="{{ 'fas' if n <= rating else 'far' }} fa-star"></i>{% endfor -%}
+    </span>
+{%- endmacro %}
+
+{% macro empty(icon, title, text, link=None, label=None) -%}
+    <div class="empty">
+        <span class="empty-icon"><i class="fas {{ icon }}"></i></span>
+        <h3>{{ title }}</h3>
+        <p>{{ text }}</p>
+        {% if link %}<a href="{{ link }}" class="btn btn-primary">{{ label }}</a>{% endif %}
+    </div>
+{%- endmacro %}
+
+{% macro page_head(title, text, icon='fa-spell-check') -%}
+    <section class="page-head">
+        <div class="container">
+            <div class="page-head-inner">
+                <span class="page-head-icon"><i class="fas {{ icon }}"></i></span>
+                <div>
+                    <h1>{{ title }}</h1>
+                    {% if text %}<p>{{ text }}</p>{% endif %}
+                </div>
+                {% if caller %}<div class="page-head-actions">{{ caller() }}</div>{% endif %}
+            </div>
+        </div>
+    </section>
+{%- endmacro %}
+
+{% macro tip_card(tip) -%}
+    <a class="tip-card" href="{{ url_for('tip', tip_id=tip.id) }}" dir="{{ tip.language|text_dir }}">
+        <div class="tip-card-top" dir="rtl">
+            <span class="chip chip-red"><i class="fas {{ tip.type_icon }}"></i> {{ tip.type_name }}</span>
+            <span class="lang-chip lang-{{ tip.language }}">{{ NATIVE_NAMES[tip.language] }}</span>
+        </div>
+        <h3>{{ tip.title }}</h3>
+        <p>{{ tip.summary }}</p>
+        <div class="tip-card-foot" dir="rtl">
+            <span><i class="far fa-clock"></i> {{ tip.content|read_minutes }} د قراءة</span>
+            <span class="go">اقرأ القاعدة <i class="fas fa-arrow-left"></i></span>
+        </div>
+    </a>
+{%- endmacro %}
+
+{% macro reviewer_card(r) -%}
+    <article class="rev-card">
+        {{ avatar(r.name, 'lg') }}
+        <h3>{{ r.name }}</h3>
+        <p>{{ r.specialty }}</p>
+        <div class="lang-chips">{% for code in r.languages|lang_list %}<span class="lang-chip lang-{{ code }}">{{ NATIVE_NAMES[code] }}</span>{% endfor %}</div>
+        <div class="rev-card-foot">
+            <span><i class="fas fa-check-double"></i> {{ r.done_count }} نص</span>
+            <span><i class="fas fa-star"></i> {{ r.avg_score if r.avg_score else 'جديد' }}</span>
+        </div>
+    </article>
+{%- endmacro %}

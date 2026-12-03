@@ -1,0 +1,41 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, avatar, empty with context %}
+{% block title %}المستخدمون{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_users/admin_users.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('المستخدمون', users|length ~ ' مستخدم مسجّل', 'fa-users') }}
+
+<section class="section-sm pb-5">
+    <div class="container">
+        {% if users %}
+            <div class="table-wrap">
+                <table class="table-c">
+                    <thead><tr><th>المستخدم</th><th>الطلبات</th><th>التقييمات</th><th>سجّل في</th><th></th></tr></thead>
+                    <tbody>
+                        {% for u in users %}
+                            <tr>
+                                <td><span class="who">{{ avatar(u.name, 'md') }}<span><span class="cell-title">{{ u.name }}</span><span class="cell-sub d-block" dir="ltr">{{ u.email }}</span></span></span></td>
+                                <td>{{ u.requests_count }}</td>
+                                <td>{{ u.ratings_count }}</td>
+                                <td class="cell-sub">{{ u.created_at|nice_date }}</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <form method="post" action="{{ url_for('admin_user_delete', user_id=u.id) }}"
+                                              data-confirm="هتحذف حساب {{ u.name }}{% if u.requests_count %} و{{ u.requests_count }} طلبات مراجعة{% endif %}. الحذف نهائي، متأكد؟" data-confirm-label="احذف الحساب">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button class="icon-btn danger" type="submit" title="حذف الحساب" aria-label="حذف الحساب"><i class="fas fa-user-times"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            {{ empty('fa-users', 'لسه مفيش مستخدمين', 'أول ما حد يسجّل هيظهر هنا.') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
